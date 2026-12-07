@@ -1,0 +1,52 @@
+services:
+  # 1. Backend API Service
+  - type: web
+    name: diu-nest-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: NODE_ENV=production node server/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+
+  # 2. Public Website + Student Portal (Main Subdomain)
+  - type: web
+    name: diu-nest-web
+    runtime: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false
+      - key: VITE_ADMIN_URL
+        sync: false
+
+  # 3. Authority / Admin Portal (Admin Subdomain)
+  - type: web
+    name: diu-nest-admin
+    runtime: static
+    buildCommand: npm install && npm run build:admin
+    staticPublishPath: ./dist-admin
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /admin.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false
+      - key: VITE_PUBLIC_URL
+        sync: false

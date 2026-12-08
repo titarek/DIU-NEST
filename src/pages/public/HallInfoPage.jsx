@@ -462,10 +462,10 @@ export default function HallInfoPage({ onOpenRegister }) {
               </div>
               <div style={{ textAlign: 'right' }}>
                 <div style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--diu-primary)', fontVariantNumeric: 'tabular-nums' }}>
-                  BDT {(selectedHall.fixedRentBdt ?? 4500).toLocaleString()}
+                  BDT {(selectedHall.trimesterFeeBdt ?? selectedHall.fixedRentBdt ?? 18000).toLocaleString()}
                 </div>
                 <span style={{ fontSize: '0.74rem', color: 'var(--diu-text-muted)', fontWeight: 600 }}>
-                  Fixed monthly rent
+                  Per trimester (4 months)
                 </span>
               </div>
             </div>

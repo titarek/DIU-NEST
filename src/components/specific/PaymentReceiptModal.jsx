@@ -63,12 +63,29 @@ export default function PaymentReceiptModal({ isOpen, onClose, transaction }) {
             <div style={{ fontWeight: 600, color: 'var(--diu-primary)' }}>{transaction.studentId}</div>
           </div>
           <div>
-            <span style={{ color: 'var(--diu-text-muted)' }}>Residential Hall:</span>
-            <div style={{ fontWeight: 600 }}>{transaction.hallName}</div>
+            <span style={{ color: 'var(--diu-text-muted)' }}>Residential Hall &amp; Seat:</span>
+            <div style={{ fontWeight: 600 }}>
+              {transaction.hallName} {transaction.seatLabel ? `· ${transaction.seatLabel}` : ''}
+            </div>
           </div>
           <div>
             <span style={{ color: 'var(--diu-text-muted)' }}>Transaction Reference:</span>
             <div style={{ fontWeight: 600, fontFamily: 'var(--font-mono)' }}>{transaction.trxId}</div>
+          </div>
+          <div>
+            <span style={{ color: 'var(--diu-text-muted)' }}>Trimester / Period:</span>
+            <div style={{ fontWeight: 600 }}>
+              {transaction.trimesterName || 'Current Trimester'}
+              {transaction.paymentPeriodStart && transaction.paymentPeriodEnd
+                ? ` (${transaction.paymentPeriodStart} to ${transaction.paymentPeriodEnd})`
+                : ''}
+            </div>
+          </div>
+          <div>
+            <span style={{ color: 'var(--diu-text-muted)' }}>Seat Valid Until:</span>
+            <div style={{ fontWeight: 700, color: 'var(--diu-success-text)' }}>
+              {transaction.seatValidUntil || transaction.paymentPeriodEnd || '—'}
+            </div>
           </div>
           <div>
             <span style={{ color: 'var(--diu-text-muted)' }}>Payment Channel:</span>

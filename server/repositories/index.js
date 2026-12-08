@@ -13,4 +13,8 @@ export {
   allocateSeatTransactional
 } from './seatAllocationRepo.js';
 
-export { recordIdempotentPayment } from './paymentRepo.js';
+export {
+  recordIdempotentPayment,
+  renewSeatTrimester,
+  assertPaidTrimesterForAllocation
+} from './paymentRepo.js';

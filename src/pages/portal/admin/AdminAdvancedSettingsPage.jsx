@@ -57,7 +57,7 @@ export default function AdminAdvancedSettingsPage({
     capacity: hall?.totalCapacity ?? 400,
     floorsCount: hall?.floorsCount ?? 5,
     roomsCount: hall?.roomsCount ?? 100,
-    fixedRentBdt: hall?.fixedRentBdt ?? 4500,
+    fixedRentBdt: hall?.trimesterFeeBdt ?? hall?.fixedRentBdt ?? 18000,
     warden: hall?.warden || '',
     contact: hall?.contact || '',
     image: hall?.image || DEFAULT_HALL_IMAGE,
@@ -96,7 +96,7 @@ export default function AdminAdvancedSettingsPage({
       capacity: 400,
       floorsCount: 5,
       roomsCount: 100,
-      fixedRentBdt: 4500,
+      fixedRentBdt: 18000,
       warden: '',
       contact: '+880 1811-458800',
       image: DEFAULT_HALL_IMAGE,
@@ -412,7 +412,7 @@ export default function AdminAdvancedSettingsPage({
                   />
                 </div>
                 <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label">Fixed Monthly Rent (BDT)</label>
+                  <label className="form-label">Trimester Fee (4 Months, BDT)</label>
                   <input
                     type="number"
                     min="0"
@@ -534,8 +534,8 @@ export default function AdminAdvancedSettingsPage({
         <Card title="Global Fee, Eligibility & Automation Policies">
           <form onSubmit={onSaveSettings} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem', alignItems: 'end' }}>
             <div className="form-group">
-              <label className="form-label">Fixed Monthly Rent (BDT)</label>
-              <input type="number" className="form-control" value={sysSettings.monthlyRentBdt ?? 4500} onChange={(e) => setSysSettings({ ...sysSettings, monthlyRentBdt: Number(e.target.value) })} />
+              <label className="form-label">Trimester Fee (4 Months, BDT)</label>
+              <input type="number" className="form-control" value={sysSettings.trimesterRentBdt ?? 18000} onChange={(e) => setSysSettings({ ...sysSettings, trimesterRentBdt: Number(e.target.value) })} />
             </div>
             <div className="form-group">
               <label className="form-label">Registration Fee (BDT)</label>

@@ -43,7 +43,7 @@ export default function FaqPage() {
     {
       category: 'Fees & Payments',
       q: 'What are the official DIU Hall Seat Fees effective from Spring 2026?',
-      a: 'Effective Spring 2026, the Standard Seat Fee is BDT 4,000/month plus a one-time Registration Fee of BDT 5,000. For Tri-Semester (4 months), the first semester total is BDT 21,000 (BDT 16,000 thereafter). For Bi-Semester (6 months), the first semester total is BDT 29,000 (BDT 24,000 thereafter). Hall rent must be paid in advance before the semester begins (within 3 working days of seat confirmation).'
+      a: 'Effective Spring 2026, DIU hall fees are collected per 4-month trimester (no monthly billing). The Standard Trimester Seat Fee is BDT 16,000–18,000 per trimester plus a one-time Registration Fee of BDT 5,000. Hall fees must be paid in full before the trimester begins (within 3 working days of seat confirmation).'
     },
     {
       category: 'Fees & Payments',

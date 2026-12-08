@@ -21,6 +21,7 @@ export default function StudentOverviewPage({
   currentUser,
   activeApp,
   totalPaid,
+  trimesterSummary,
   studentPayments,
   profileCompleteness,
   correctionData,
@@ -81,11 +82,23 @@ export default function StudentOverviewPage({
           color="success"
         />
         <StatCard
-          title="Total Paid"
-          value={`BDT ${totalPaid.toLocaleString()}`}
-          subtitle={`${studentPayments.length} transaction(s)`}
+          title="Trimester Payment"
+          value={
+            trimesterSummary?.status === 'active'
+              ? 'Paid (Active)'
+              : trimesterSummary?.status === 'expiring_soon'
+                ? 'Expiring Soon'
+                : trimesterSummary?.status === 'expired'
+                  ? 'Expired'
+                  : 'Unpaid'
+          }
+          subtitle={
+            trimesterSummary?.seatValidUntil
+              ? `Valid until ${trimesterSummary.seatValidUntil} · Paid BDT ${totalPaid.toLocaleString()} (${studentPayments.length} tx)`
+              : `Due: ${trimesterSummary?.nextPaymentDueDate || 'Before Trimester'} (BDT ${(trimesterSummary?.feeAmount || 18000).toLocaleString()})`
+          }
           icon={CreditCard}
-          color="warning"
+          color={trimesterSummary?.status === 'active' ? 'success' : trimesterSummary?.status === 'expired' ? 'danger' : 'warning'}
         />
         <StatCard
           title="Profile Completeness"

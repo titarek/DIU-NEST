@@ -9,6 +9,7 @@ export default function AdminOverviewPage({
   pendingAppsCount,
   halls,
   payments,
+  paymentSummary,
   totalRevenue,
   auditLogs,
   downloadCsv
@@ -44,7 +45,7 @@ export default function AdminOverviewPage({
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.25rem' }}>
         <StatCard title="Applications" value={applications.length} subtitle={`${pendingAppsCount} awaiting review`} icon={FileCheck} color="primary" />
         <StatCard title="Hall Capacity" value={`${availableSeats}/${totalSeats}`} subtitle="Beds currently available" icon={Building2} color="success" />
-        <StatCard title="Total Revenue" value={`BDT ${totalRevenue.toLocaleString()}`} subtitle={`${payments.length} transaction(s)`} icon={CreditCard} color="navy" />
+        <StatCard title="Trimester Revenue" value={`BDT ${totalRevenue.toLocaleString()}`} subtitle={`${payments.length} transaction(s) · ${paymentSummary?.activePaidCount ?? 0} active paid · ${paymentSummary?.expiredCount ?? 0} expired`} icon={CreditCard} color="navy" />
         <StatCard title="Audit Events" value={auditLogs.length} subtitle="Immutable PostgreSQL trail" icon={ShieldAlert} color="warning" />
       </div>
 

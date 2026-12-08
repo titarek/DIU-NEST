@@ -215,8 +215,8 @@ export function runSmartAllocation(applications, halls, cycle, { actorName = 'Sm
           roomType: match.room.type,
           seatId: match.bed.id,
           seatNumber: match.bed.label,
-          monthlyRent: match.room.monthlyRent || 4000,
-          totalInitialPayable: (match.room.monthlyRent || 4000) * 4 + 5000,
+          trimesterRent: match.room.trimesterRent || match.room.monthlyRent * 4 || 18000,
+          totalInitialPayable: (match.room.trimesterRent || 18000) + 5000,
           expiryDate,
           status: 'Pending Acceptance'
         },

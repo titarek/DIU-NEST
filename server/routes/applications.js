@@ -12,7 +12,8 @@ import {
 import {
   transitionApplicationStatus,
   transitionApplicationStatusInTx,
-  allocateSeatTransactional
+  allocateSeatTransactional,
+  assertPaidTrimesterForAllocation
 } from '../repositories/index.js';
 import { findUserById, mapUserRowToFrontend } from '../repositories/userRepo.js';
 import { computeSha256 } from '../services/fraudDetectionService.js';
@@ -1098,6 +1099,17 @@ router.post(
     }
     if (!applicationId) return res.status(400).json({ error: 'applicationId or studentId is required.' });
 
+    const { rows: allocLookup } = await query(
+      `SELECT id FROM allocations
+       WHERE application_id = $1::uuid AND status IN ('offered', 'accepted', 'allocated')
+       ORDER BY created_at DESC LIMIT 1`,
+      [applicationId]
+    );
+    if (allocLookup.length === 0) {
+      return res.status(400).json({ error: 'No eligible seat allocation found for check-in.' });
+    }
+    await assertPaidTrimesterForAllocation(allocLookup[0].id);
+
     await withTransaction(async (client) => {
       const { rows: allocs } = await client.query(
         `UPDATE allocations
@@ -1142,6 +1154,17 @@ router.post(
       applicationId = appRows[0]?.id;
     }
     if (!applicationId) return res.status(400).json({ error: 'applicationId or studentId is required.' });
+
+    const { rows: allocLookup } = await query(
+      `SELECT id FROM allocations
+       WHERE application_id = $1::uuid AND status IN ('offered', 'accepted', 'allocated')
+       ORDER BY created_at DESC LIMIT 1`,
+      [applicationId]
+    );
+    if (allocLookup.length === 0) {
+      return res.status(400).json({ error: 'No eligible seat allocation found for check-in.' });
+    }
+    await assertPaidTrimesterForAllocation(allocLookup[0].id);
     await withTransaction(async (client) => {
       const { rows: allocs } = await client.query(
         `UPDATE allocations

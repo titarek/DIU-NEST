@@ -14,6 +14,12 @@ import PortalShell from '../../components/layouts/PortalShell';
 import AcknowledgementSlipModal from '../../components/specific/AcknowledgementSlipModal';
 import PaymentReceiptModal from '../../components/specific/PaymentReceiptModal';
 import { apiRequest } from '../../api/client';
+import {
+  DEFAULT_TRIMESTER_FEE_BDT,
+  computeNextTrimesterPeriod,
+  getOccupancyPaymentStatus,
+  getTrimesterPeriod
+} from '../../../shared/trimester';
 
 import StudentOverviewPage from './student/StudentOverviewPage';
 import StudentApplicationPage from './student/StudentApplicationPage';
@@ -35,6 +41,7 @@ export default function StudentPortal({ onGoPublic }) {
     acceptSeatOffer,
     declineSeatOffer,
     processPayment,
+    renewTrimester,
     submitOfflinePayment,
     submitStudentRequest,
     refreshAll
@@ -91,7 +98,7 @@ export default function StudentPortal({ onGoPublic }) {
   const [offlineSlip, setOfflineSlip] = useState({
     bankName: '',
     slipNumber: '',
-    amount: ''
+    amount: DEFAULT_TRIMESTER_FEE_BDT
   });
 
   const [reqForm, setReqForm] = useState({
@@ -242,33 +249,64 @@ export default function StudentPortal({ onGoPublic }) {
 
   const handlePayNow = async (method) => {
     try {
-      const amount = activeApp?.seatOffer?.totalInitialPayable || 5200;
+      const trimester = getTrimesterPeriod();
+      const amount = activeApp?.seatOffer?.trimesterRent || DEFAULT_TRIMESTER_FEE_BDT;
       const tx = await processPayment({
         studentId: currentUser.studentId,
         studentName: currentUser.name,
         hallName: activeApp?.seatOffer?.hallName || 'Yunus Khan Scholar Garden- 01 (BLOCK-A)',
         amount,
+        feeType: 'trimester_rent',
+        trimesterName: trimester.trimesterName,
         method,
-        purpose: 'Seat Confirmation & Hall Fee'
+        purpose: `Trimester Seat Fee (${trimester.trimesterName})`
       });
       await refreshAll();
-      showToast(`Payment of BDT ${amount} succeeded (${tx?.trxId || 'Confirmed'}).`, 'success', 'Payment Confirmed');
+      showToast(
+        `Trimester payment of BDT ${amount.toLocaleString()} succeeded (${tx?.trxId || 'Confirmed'}).`,
+        'success',
+        'Trimester Payment Confirmed'
+      );
     } catch (err) {
       showToast(err.message || 'Payment failed.', 'danger', 'Payment Error');
+    }
+  };
+
+  const handleRenewTrimester = async (method = 'bKash Gateway') => {
+    try {
+      const amount = activeApp?.seatOffer?.trimesterRent || DEFAULT_TRIMESTER_FEE_BDT;
+      const nextPeriod = computeNextTrimesterPeriod(seatValidUntil);
+      const tx = await renewTrimester({
+        studentId: currentUser.studentId,
+        amount,
+        method,
+        trimesterName: nextPeriod.trimesterName
+      });
+      await refreshAll();
+      showToast(
+        `Seat renewed for ${nextPeriod.trimesterName} (Valid until ${nextPeriod.seatValidUntil}). Trx: ${tx?.trxId || 'Confirmed'}`,
+        'success',
+        'Seat Renewed'
+      );
+    } catch (err) {
+      showToast(err.message || 'Trimester renewal failed.', 'danger', 'Renewal Error');
     }
   };
 
   const handleOfflinePaymentSubmit = async (e) => {
     e.preventDefault();
     try {
+      const trimester = getTrimesterPeriod();
       await submitOfflinePayment({
         studentId: currentUser.studentId,
         studentName: currentUser.name,
         hallName: activeApp?.seatOffer?.hallName || 'Yunus Khan Scholar Garden- 01 (BLOCK-A)',
+        feeType: 'trimester_rent',
+        trimesterName: trimester.trimesterName,
         ...offlineSlip
       });
       await refreshAll();
-      setOfflineSlip({ bankName: 'Dutch-Bangla Bank', slipNumber: '', amount: 5200 });
+      setOfflineSlip({ bankName: 'Dutch-Bangla Bank', slipNumber: '', amount: DEFAULT_TRIMESTER_FEE_BDT });
       showToast('Offline bank deposit slip submitted for Accounts verification.', 'success', 'Slip Recorded');
     } catch (err) {
       showToast(err.message || 'Failed to record slip.', 'danger');
@@ -292,6 +330,22 @@ export default function StudentPortal({ onGoPublic }) {
     .filter((p) => p.status === 'Successful' || p.status === 'success')
     .reduce((sum, p) => sum + Number(p.amount || 0), 0);
 
+  const latestPaidPayment = studentPayments.find(
+    (p) => (p.status === 'Successful' || p.status === 'success') && p.seatValidUntil
+  );
+  const currentTrimester = getTrimesterPeriod();
+  const seatValidUntil = latestPaidPayment?.seatValidUntil || currentUser?.activeAllocation?.seatValidUntil || null;
+  const trimesterPaymentStatus = getOccupancyPaymentStatus(seatValidUntil);
+  const nextPeriod = computeNextTrimesterPeriod(seatValidUntil);
+  const trimesterSummary = {
+    currentTrimesterName: latestPaidPayment?.trimesterName || currentTrimester.trimesterName,
+    seatValidUntil,
+    nextPaymentDueDate: seatValidUntil ? nextPeriod.paymentPeriodStart : currentTrimester.paymentPeriodStart,
+    nextTrimesterName: nextPeriod.trimesterName,
+    status: trimesterPaymentStatus,
+    feeAmount: activeApp?.seatOffer?.trimesterRent || DEFAULT_TRIMESTER_FEE_BDT
+  };
+
   return (
     <PortalShell
       user={currentUser}
@@ -309,6 +363,7 @@ export default function StudentPortal({ onGoPublic }) {
           currentUser={currentUser}
           activeApp={activeApp}
           totalPaid={totalPaid}
+          trimesterSummary={trimesterSummary}
           studentPayments={studentPayments}
           profileCompleteness={profileCompleteness}
           correctionData={correctionData}
@@ -349,6 +404,8 @@ export default function StudentPortal({ onGoPublic }) {
           offlineSlip={offlineSlip}
           setOfflineSlip={setOfflineSlip}
           handlePayNow={handlePayNow}
+          handleRenewTrimester={handleRenewTrimester}
+          trimesterSummary={trimesterSummary}
           handleOfflinePaymentSubmit={handleOfflinePaymentSubmit}
           onSelectReceipt={setSelectedReceipt}
         />

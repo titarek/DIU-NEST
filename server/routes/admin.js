@@ -16,7 +16,7 @@ import {
 const router = Router();
 
 const DEFAULT_SETTINGS = {
-  monthlyRentBdt: 4000,
+  trimesterRentBdt: 18000,
   registrationFeeBdt: 5000,
   roomChangeFeeBdt: 3000,
   lateCancellationFineBdt: 1000,
@@ -328,19 +328,23 @@ router.get(
       ].join('\n');
     } else if (type === 'payments') {
       const { rows } = await query(
-        `SELECT p.id, p.gateway_txn_id, u.university_id, u.full_name, p.gateway, p.amount, p.status, p.created_at
+        `SELECT p.id, p.gateway_txn_id, u.university_id, u.full_name, p.gateway, p.amount, p.trimester_name, p.payment_period_start, p.payment_period_end, p.seat_valid_until, p.status, p.created_at
          FROM payments p
          INNER JOIN users u ON u.id = p.user_id
          ORDER BY p.created_at DESC`
       );
       csv = [
-        ['ID', 'TransactionID', 'StudentID', 'StudentName', 'Method', 'AmountBDT', 'Status', 'Date'].join(','),
+        ['ID', 'TransactionID', 'StudentID', 'StudentName', 'Trimester', 'PeriodStart', 'PeriodEnd', 'SeatValidUntil', 'Method', 'AmountBDT', 'Status', 'Date'].join(','),
         ...rows.map((p) =>
           [
             esc(p.id),
             esc(p.gateway_txn_id),
             esc(p.university_id),
             esc(p.full_name),
+            esc(p.trimester_name ?? ''),
+            esc(p.payment_period_start ?? ''),
+            esc(p.payment_period_end ?? ''),
+            esc(p.seat_valid_until ?? ''),
             esc(p.gateway),
             esc(p.amount),
             esc(p.status),

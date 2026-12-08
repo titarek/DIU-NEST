@@ -109,12 +109,13 @@ export default function AdminPortal({ onGoPublic }) {
   const [csvImportText, setCsvImportText] = useState('');
   const [importResult, setImportResult] = useState(null);
   const [sysSettings, setSysSettings] = useState({
-    monthlyRentBdt: 4000,
+    trimesterRentBdt: 18000,
     registrationFeeBdt: 5000,
     offerValidityDays: 3,
     minCgpaEligibility: 2.5,
     autoBookOnApproval: false
   });
+  const [paymentSummary, setPaymentSummary] = useState(null);
 
   // Cycle management state
   const activeCycle = cycles[0];
@@ -151,6 +152,11 @@ export default function AdminPortal({ onGoPublic }) {
         if (res.settings) setSysSettings(res.settings);
       })
       .catch(() => {});
+    apiRequest('/payments/summary')
+      .then((res) => {
+        if (res) setPaymentSummary(res);
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -167,7 +173,7 @@ export default function AdminPortal({ onGoPublic }) {
   const totalCapacity = halls.reduce((sum, h) => sum + Number(h.totalCapacity || 0), 0);
   const totalAvailable = halls.reduce((sum, h) => sum + Number(h.availableCount || 0), 0);
   const totalRevenue = payments
-    .filter((p) => p.status === 'Successful')
+    .filter((p) => p.status === 'Successful' || p.status === 'success')
     .reduce((sum, p) => sum + Number(p.amount || 0), 0);
   const pendingAppsCount = applications.filter((a) =>
     ['Submitted', 'Under Verification'].includes(a.status)
@@ -416,6 +422,7 @@ export default function AdminPortal({ onGoPublic }) {
           pendingAppsCount={pendingAppsCount}
           halls={halls}
           payments={payments}
+          paymentSummary={paymentSummary}
           totalRevenue={totalRevenue}
           auditLogs={auditLogs}
           downloadCsv={downloadCsv}
@@ -470,9 +477,11 @@ export default function AdminPortal({ onGoPublic }) {
       {activeTab === 'payments' && (
         <AdminPaymentsPage
           payments={payments}
+          paymentSummary={paymentSummary}
           downloadCsv={downloadCsv}
           handleVerifyOffline={async (id, approved) => {
             await verifyOfflinePayment(id, approved, currentUser?.name);
+            apiRequest('/payments/summary').then((res) => res && setPaymentSummary(res)).catch(() => {});
             showToast(`Payment ${approved ? 'approved' : 'rejected'}.`, 'success');
           }}
         />

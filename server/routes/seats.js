@@ -6,6 +6,7 @@ import {
   requireRole,
   recordAuditLog
 } from '../middleware/auth.js';
+import { getOccupancyPaymentStatus, isSeatPaymentActive, toIsoDate } from '../../shared/trimester.js';
 
 const HALL_ADMIN_ROLES = ['hall_admin', 'warden', 'provost', 'super_admin'];
 const router = Router();
@@ -30,9 +31,10 @@ router.get(
         query('SELECT * FROM floors ORDER BY hall_id, floor_no ASC'),
         query('SELECT * FROM rooms ORDER BY hall_id, floor_no ASC, room_no ASC'),
         query(
-          `SELECT s.*, r.hall_id, r.floor_no, r.room_no, r.room_type, r.monthly_rent, r.capacity AS room_capacity,
+          `SELECT s.*, r.hall_id, r.floor_no, r.room_no, r.room_type, r.monthly_rent, r.trimester_rent, r.capacity AS room_capacity,
                   r.status AS room_status, h.name AS hall_name, h.code AS hall_code,
                   al.id AS allocation_id, al.status AS allocation_status, al.check_in_date,
+                  al.current_trimester, al.seat_valid_until,
                   u.id AS occupant_user_id, u.university_id AS occupant_student_id, u.full_name AS occupant_name
            FROM seats s
            INNER JOIN rooms r ON r.id = s.room_id
@@ -78,7 +80,7 @@ router.get(
         floorNo: s.floor_no,
         roomNo: s.room_no,
         roomType: s.room_type,
-        monthlyRent: Number(s.monthly_rent),
+        trimesterRent: Number(s.trimester_rent ?? (s.monthly_rent ? Number(s.monthly_rent) * 4 : 18000)),
         roomStatus: s.room_status,
         seatNo: s.seat_no,
         status: s.status,
@@ -87,6 +89,10 @@ router.get(
         allocationId: s.allocation_id,
         allocationStatus: s.allocation_status,
         checkInDate: s.check_in_date,
+        currentTrimester: s.current_trimester || null,
+        seatValidUntil: toIsoDate(s.seat_valid_until),
+        isPaymentActive: s.allocation_id ? isSeatPaymentActive(s.seat_valid_until) : false,
+        occupancyPaymentStatus: s.allocation_id ? getOccupancyPaymentStatus(s.seat_valid_until) : null,
         occupant: s.occupant_name
           ? {
               userId: s.occupant_user_id,
@@ -151,7 +157,7 @@ router.post(
       roomNumbers = [],
       roomType = 'quad',
       capacity = 4,
-      monthlyRent = 4500
+      trimesterRent = 18000
     } = req.body || {};
 
     if (!hallId || !Array.isArray(roomNumbers) || roomNumbers.length === 0) {
@@ -173,11 +179,11 @@ router.post(
 
       for (const roomNo of roomNumbers) {
         const { rows: rmRows } = await client.query(
-          `INSERT INTO rooms (hall_id, floor_id, floor_no, room_no, room_type, capacity, monthly_rent, status)
-           VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, 'available')
+          `INSERT INTO rooms (hall_id, floor_id, floor_no, room_no, room_type, capacity, monthly_rent, trimester_rent, status)
+           VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, 'available')
            ON CONFLICT (hall_id, room_no) DO NOTHING
            RETURNING id`,
-          [hallId, floorId, Number(floorNo), String(roomNo).trim(), roomType, Number(capacity), Number(monthlyRent)]
+          [hallId, floorId, Number(floorNo), String(roomNo).trim(), roomType, Number(capacity), Number(trimesterRent) / 4, Number(trimesterRent)]
         );
         if (rmRows.length > 0) {
           roomsCreated += 1;

@@ -1,4 +1,3 @@
-
 export const mockPayments = [
   {
     id: 'tx_9841',
@@ -6,14 +5,22 @@ export const mockPayments = [
     studentId: '221-15-5842',
     studentName: 'Tanvir Ahmed',
     hallName: 'Yunus Khan Scholar Garden- 01 (BLOCK-A)',
-    amount: 5200,
-    purpose: 'Seat Confirmation & Caution Deposit (Fall 2026)',
+    seatLabel: 'Rm 301 (B)',
+    trimesterName: 'Fall 2026',
+    paymentPeriodStart: '2026-09-01',
+    paymentPeriodEnd: '2026-12-31',
+    seatValidUntil: '2026-12-31',
+    isPeriodActive: false,
+    occupancyStatus: 'unpaid',
+    amount: 21000,
+    feeType: 'trimester_rent',
+    purpose: 'Trimester Seat Fee & Caution Deposit (Fall 2026 — 4 Months)',
     paymentMethod: 'bKash Gateway',
     paymentDate: '2026-11-09 14:22',
     status: 'Pending',
     receiptNumber: 'DIU-REC-2026-9841',
     breakdown: [
-      { item: 'Seat Confirmation Fee (November 2026)', amount: 2200 },
+      { item: 'Trimester Seat Fee (Fall 2026 · 4 Months)', amount: 18000 },
       { item: 'Refundable Security Deposit', amount: 3000 }
     ]
   },
@@ -23,14 +30,22 @@ export const mockPayments = [
     studentId: '213-15-4819',
     studentName: 'Fahim Shahriar',
     hallName: 'Yunus Khan Scholar Garden- 01 (BLOCK-A)',
-    amount: 7200,
-    purpose: 'Hall Admission & 2 Months Advance Rent',
+    seatLabel: 'Rm 204 (A)',
+    trimesterName: 'Fall 2026',
+    paymentPeriodStart: '2026-09-01',
+    paymentPeriodEnd: '2026-12-31',
+    seatValidUntil: '2026-12-31',
+    isPeriodActive: true,
+    occupancyStatus: 'active',
+    amount: 22000,
+    feeType: 'trimester_rent',
+    purpose: 'Trimester Seat Fee & Caution Deposit (Fall 2026 — 4 Months)',
     paymentMethod: 'Nagad Online',
     paymentDate: '2026-10-28 11:15',
     status: 'Successful',
     receiptNumber: 'DIU-REC-2026-9612',
     breakdown: [
-      { item: 'Room Rent (Oct - Nov 2026)', amount: 3200 },
+      { item: 'Trimester Seat Fee (Fall 2026 · 4 Months)', amount: 18000 },
       { item: 'Caution Deposit', amount: 4000 }
     ]
   },
@@ -40,14 +55,22 @@ export const mockPayments = [
     studentId: '211-15-4301',
     studentName: 'Sabbir Ahmed',
     hallName: 'Yunus Khan Scholar Garden- 01 (BLOCK-A)',
-    amount: 2200,
-    purpose: 'Monthly Seat Rent (October 2026)',
+    seatLabel: 'Rm 105 (C)',
+    trimesterName: 'Fall 2026',
+    paymentPeriodStart: '2026-09-01',
+    paymentPeriodEnd: '2026-12-31',
+    seatValidUntil: '2026-12-31',
+    isPeriodActive: true,
+    occupancyStatus: 'active',
+    amount: 18000,
+    feeType: 'trimester_rent',
+    purpose: 'Trimester Seat Fee (Fall 2026 — 4 Months)',
     paymentMethod: 'DBBL Nexus Gateway',
     paymentDate: '2026-10-15 09:30',
     status: 'Successful',
     receiptNumber: 'DIU-REC-2026-9501',
     breakdown: [
-      { item: 'Monthly Seat Rent (4-Bed Shared)', amount: 2200 }
+      { item: 'Trimester Seat Fee (Fall 2026 · 4 Months)', amount: 18000 }
     ]
   },
   {
@@ -56,8 +79,16 @@ export const mockPayments = [
     studentId: '223-15-6012',
     studentName: 'Al Amin',
     hallName: 'Yunus Khan Scholar Garden- 01 (BLOCK-A)',
-    amount: 2200,
-    purpose: 'Monthly Seat Rent (November 2026)',
+    seatLabel: 'Rm 201 (A)',
+    trimesterName: 'Fall 2026',
+    paymentPeriodStart: '2026-09-01',
+    paymentPeriodEnd: '2026-12-31',
+    seatValidUntil: '2026-12-31',
+    isPeriodActive: false,
+    occupancyStatus: 'unpaid',
+    amount: 18000,
+    feeType: 'trimester_rent',
+    purpose: 'Trimester Seat Fee (Fall 2026 — 4 Months)',
     paymentMethod: 'Bank Deposit Slip (Offline)',
     paymentDate: '2026-11-08 15:40',
     status: 'Under Verification',
@@ -69,17 +100,16 @@ export const mockPayments = [
 ];
 
 export const mockFeeStructure = [
-  { id: 'fee_1', title: '4-Bed Shared Room Rent', type: 'Monthly', amount: 2200, hallType: 'All Halls', status: 'Active' },
-  { id: 'fee_2', title: '2-Bed Standard Room Rent', type: 'Monthly', amount: 3200, hallType: 'All Halls', status: 'Active' },
-  { id: 'fee_3', title: 'Single Deluxe Room Rent', type: 'Monthly', amount: 4500, hallType: 'Male Halls', status: 'Active' },
-  { id: 'fee_4', title: 'Single Premium (Female) Room Rent', type: 'Monthly', amount: 4800, hallType: 'Female Halls', status: 'Active' },
-  { id: 'fee_5', title: 'Hall Security Caution Deposit', type: 'One-time (Refundable)', amount: 3000, hallType: 'All Halls', status: 'Active' },
+  { id: 'fee_1', title: '4-Bed Shared Room Fee', type: 'Trimester (4 Months)', amount: 16000, hallType: 'All Halls', status: 'Active' },
+  { id: 'fee_2', title: '2-Bed Standard Room Fee', type: 'Trimester (4 Months)', amount: 18000, hallType: 'All Halls', status: 'Active' },
+  { id: 'fee_3', title: 'Single Deluxe Room Fee', type: 'Trimester (4 Months)', amount: 18000, hallType: 'Male Halls', status: 'Active' },
+  { id: 'fee_4', title: 'Single Premium (Female) Room Fee', type: 'Trimester (4 Months)', amount: 19200, hallType: 'Female Halls', status: 'Active' },
+  { id: 'fee_5', title: 'Hall Security Caution Deposit', type: 'One-time (Refundable)', amount: 5000, hallType: 'All Halls', status: 'Active' },
   { id: 'fee_6', title: 'Hall Identity & RFID Smart Card Fee', type: 'One-time', amount: 300, hallType: 'All Halls', status: 'Active' }
 ];
 
 export const mockStudentDues = [
-  { studentId: '221-15-5842', studentName: 'Tanvir Ahmed', hallName: 'Yunus Khan Scholar Garden- 01 (BLOCK-A)', roomNo: '301-B', totalDue: 5200, dueReason: 'Confirmation Fee & Security Deposit', deadline: '2026-11-14', status: 'Unpaid' },
-  { studentId: '223-15-6012', studentName: 'Al Amin', hallName: 'Yunus Khan Scholar Garden- 01 (BLOCK-A)', roomNo: '201-A', totalDue: 2200, dueReason: 'November Rent (Bank Slip Awaiting Approval)', deadline: '2026-11-10', status: 'Processing' },
-  { studentId: '212-15-4422', studentName: 'Mahmudul Hasan', hallName: 'Yunus Khan Scholar Garden- 01 (BLOCK-A)', roomNo: 'G01-B', totalDue: 2200, dueReason: 'November Rent (Overdue 2 Days)', deadline: '2026-11-09', status: 'Overdue' }
+  { studentId: '221-15-5842', studentName: 'Tanvir Ahmed', hallName: 'Yunus Khan Scholar Garden- 01 (BLOCK-A)', roomNo: '301-B', totalDue: 21000, dueReason: 'Fall 2026 Trimester Fee & Security Deposit', deadline: '2026-11-14', status: 'Unpaid' },
+  { studentId: '223-15-6012', studentName: 'Al Amin', hallName: 'Yunus Khan Scholar Garden- 01 (BLOCK-A)', roomNo: '201-A', totalDue: 18000, dueReason: 'Fall 2026 Trimester Fee (Bank Slip Awaiting Approval)', deadline: '2026-11-10', status: 'Processing' },
+  { studentId: '212-15-4422', studentName: 'Mahmudul Hasan', hallName: 'Yunus Khan Scholar Garden- 01 (BLOCK-A)', roomNo: 'G01-B', totalDue: 18000, dueReason: 'Trimester Renewal Overdue', deadline: '2026-11-09', status: 'Overdue' }
 ];
-

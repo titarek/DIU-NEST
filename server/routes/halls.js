@@ -49,7 +49,7 @@ async function fetchHydratedHalls(hallIdFilter = null) {
       roomNumber: r.room_no,
       roomType: r.room_type,
       capacity: r.capacity,
-      monthlyRent: Number(r.monthly_rent),
+      trimesterRent: Number(r.trimester_rent ?? (r.monthly_rent ? Number(r.monthly_rent) * 4 : 18000)),
       status: r.status,
       beds
     });
@@ -101,7 +101,8 @@ async function fetchHydratedHalls(hallIdFilter = null) {
       floorsCount: computedFloorsCount,
       roomsCount: computedRoomsCount,
       amenities,
-      fixedRentBdt: h.fixed_rent_bdt ?? 4500,
+      trimesterFeeBdt: h.trimester_fee_bdt ?? (h.fixed_rent_bdt === 4500 ? 18000 : h.fixed_rent_bdt) ?? 18000,
+      fixedRentBdt: (h.fixed_rent_bdt === 4500 ? 18000 : h.fixed_rent_bdt) ?? 18000,
       status: h.status,
       totalCapacity: h.capacity,
       allocatedCount,
@@ -164,7 +165,7 @@ router.post(
       floorsCount = 5,
       roomsCount = 50,
       amenities = [],
-      fixedRentBdt = 4500
+      fixedRentBdt = 18000
     } = req.body || {};
 
     if (!name?.trim()) {
@@ -192,7 +193,7 @@ router.post(
         Math.max(1, Number(floorsCount) || 5),
         Math.max(1, Number(roomsCount) || 50),
         JSON.stringify(Array.isArray(amenities) ? amenities : []),
-        Math.max(0, Number(fixedRentBdt) || 4500)
+        Math.max(0, Number(fixedRentBdt) || 18000)
       ]
     );
 

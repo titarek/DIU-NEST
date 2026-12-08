@@ -87,8 +87,8 @@ export default function AdminUsersPage({
         <Card title="System Fee & Policy Configuration (FR-ADM-06)">
           <form onSubmit={handleSaveSettings} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', alignItems: 'end' }}>
             <div className="form-group">
-              <label className="form-label">Monthly Rent (BDT)</label>
-              <input type="number" className="form-control" value={sysSettings.monthlyRentBdt} onChange={(e) => setSysSettings({ ...sysSettings, monthlyRentBdt: Number(e.target.value) })} />
+              <label className="form-label">Trimester Fee (4 Months, BDT)</label>
+              <input type="number" className="form-control" value={sysSettings.trimesterRentBdt ?? 18000} onChange={(e) => setSysSettings({ ...sysSettings, trimesterRentBdt: Number(e.target.value) })} />
             </div>
             <div className="form-group">
               <label className="form-label">Registration Fee (BDT)</label>

@@ -169,6 +169,17 @@ export function ApplicationProvider({ children }) {
     return payment;
   };
 
+  const renewTrimester = async (renewalData) => {
+    const { payment } = await apiRequest('/payments/renew', {
+      method: 'POST',
+      body: JSON.stringify(renewalData)
+    });
+    setPayments((prev) => [payment, ...prev]);
+    const { applications: refreshed } = await apiRequest('/applications');
+    setApplications(refreshed);
+    return payment;
+  };
+
   const submitOfflinePayment = async (paymentData) => {
     const { payment } = await apiRequest('/payments/offline', {
       method: 'POST',
@@ -374,6 +385,7 @@ export function ApplicationProvider({ children }) {
         acceptSeatOffer,
         declineSeatOffer,
         processPayment,
+        renewTrimester,
         submitOfflinePayment,
         verifyOfflinePayment,
         submitStudentRequest,

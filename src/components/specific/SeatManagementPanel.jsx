@@ -57,7 +57,7 @@ export default function SeatManagementPanel() {
     roomNumbersText: '',
     roomType: 'quad',
     capacity: 4,
-    monthlyRent: 4500
+    trimesterRent: 18000
   });
 
   const loadAll = async () => {
@@ -129,7 +129,7 @@ export default function SeatManagementPanel() {
           roomNumbers,
           roomType: bulkForm.roomType,
           capacity: Number(bulkForm.capacity),
-          monthlyRent: Number(bulkForm.monthlyRent)
+          trimesterRent: Number(bulkForm.trimesterRent)
         })
       });
       setBulkOpen(false);
@@ -176,7 +176,7 @@ export default function SeatManagementPanel() {
         floorNo: s.floorNo,
         roomNo: s.roomNo,
         roomType: s.roomType,
-        monthlyRent: s.monthlyRent,
+        trimesterRent: s.trimesterRent,
         seats: []
       });
     }
@@ -459,8 +459,8 @@ export default function SeatManagementPanel() {
               <input type="number" min="1" max="6" className="form-control" value={bulkForm.capacity} onChange={(e) => setBulkForm({ ...bulkForm, capacity: e.target.value })} required />
             </div>
             <div className="form-group">
-              <label className="form-label">Monthly Rent (BDT)</label>
-              <input type="number" min="0" className="form-control" value={bulkForm.monthlyRent} onChange={(e) => setBulkForm({ ...bulkForm, monthlyRent: e.target.value })} required />
+              <label className="form-label">Trimester Fee (4 Months, BDT)</label>
+              <input type="number" min="0" className="form-control" value={bulkForm.trimesterRent} onChange={(e) => setBulkForm({ ...bulkForm, trimesterRent: e.target.value })} required />
             </div>
           </div>
           <Button type="submit" variant="primary">Create Rooms & Seats</Button>

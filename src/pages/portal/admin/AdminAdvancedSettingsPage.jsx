@@ -47,6 +47,7 @@ export default function AdminAdvancedSettingsPage({
   const [isCreating, setIsCreating] = useState(false);
   const [savingHall, setSavingHall] = useState(false);
   const [imageMeta, setImageMeta] = useState('');
+  const [isDirty, setIsDirty] = useState(false);
   const [amenityInput, setAmenityInput] = useState('');
 
   const buildDraftFromHall = (hall) => ({
@@ -69,13 +70,13 @@ export default function AdminAdvancedSettingsPage({
   const [hallDraft, setHallDraft] = useState(() => buildDraftFromHall(halls[0]));
 
   useEffect(() => {
-    if (isCreating) return;
+    if (isCreating || isDirty) return;
     const found = halls.find((h) => h.id === selectedHallId) || halls[0];
     if (found) {
       if (found.id !== selectedHallId) setSelectedHallId(found.id);
       setHallDraft(buildDraftFromHall(found));
     }
-  }, [halls, selectedHallId, isCreating]);
+  }, [halls, selectedHallId, isCreating, isDirty]);
 
   const filteredHalls = halls.filter((h) => {
     const q = hallSearch.toLowerCase();
@@ -87,6 +88,8 @@ export default function AdminAdvancedSettingsPage({
 
   const handleStartNewHall = () => {
     setIsCreating(true);
+    setIsDirty(false);
+    setImageMeta('');
     setSelectedHallId('new');
     setHallDraft({
       name: '',
@@ -108,6 +111,8 @@ export default function AdminAdvancedSettingsPage({
 
   const handleSelectHall = (hall) => {
     setIsCreating(false);
+    setIsDirty(false);
+    setImageMeta('');
     setSelectedHallId(hall.id);
     setHallDraft(buildDraftFromHall(hall));
   };
@@ -172,6 +177,7 @@ export default function AdminAdvancedSettingsPage({
     }
     try {
       const formatted = await formatHallCoverImage(file);
+      setIsDirty(true);
       setHallDraft((prev) => ({ ...prev, image: formatted.dataUrl }));
       setImageMeta(`Formatted ${formatted.width}×${formatted.height} (16:9) · ${formatted.approxKb} KB — click Save Hall Changes`);
       showToast(`Picture formatted (${formatted.width}×${formatted.height}, ${formatted.approxKb} KB). Click Save Hall Changes to store in database.`, 'info');
@@ -223,6 +229,7 @@ export default function AdminAdvancedSettingsPage({
         showToast(`Saved changes to "${res.hall?.name || hallDraft.name}".`, 'success', 'Hall Profile Updated');
       }
       setImageMeta('');
+      setIsDirty(false);
       if (onHallsChanged) await onHallsChanged();
     } catch (err) {
       showToast(err.message || 'Could not save hall changes.', 'danger');
@@ -352,7 +359,10 @@ export default function AdminAdvancedSettingsPage({
                         className="form-control"
                         placeholder="https://... or upload an image file"
                         value={hallDraft.image}
-                        onChange={(e) => setHallDraft({ ...hallDraft, image: e.target.value })}
+                        onChange={(e) => {
+                          setIsDirty(true);
+                          setHallDraft({ ...hallDraft, image: e.target.value });
+                        }}
                       />
                     </div>
                     <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -374,6 +384,7 @@ export default function AdminAdvancedSettingsPage({
                         variant="ghost"
                         size="sm"
                         onClick={() => {
+                          setIsDirty(true);
                           setHallDraft({ ...hallDraft, image: DEFAULT_HALL_IMAGE });
                           setImageMeta('');
                         }}

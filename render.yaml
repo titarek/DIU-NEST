@@ -17,7 +17,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGIN
-        sync: false
+        value: https://diu-nest-web.onrender.com,https://diu-nest-admin.onrender.com
 
   # 2. Public Website + Student Portal (Main Subdomain)
   - type: web
@@ -31,9 +31,9 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_API_URL
-        sync: false
+        value: https://diu-nest-api.onrender.com/api
       - key: VITE_ADMIN_URL
-        sync: false
+        value: https://diu-nest-admin.onrender.com
 
   # 3. Authority / Admin Portal (Admin Subdomain)
   - type: web
@@ -47,6 +47,6 @@ services:
         destination: /admin.html
     envVars:
       - key: VITE_API_URL
-        sync: false
+        value: https://diu-nest-api.onrender.com/api
       - key: VITE_PUBLIC_URL
-        sync: false
+        value: https://diu-nest-web.onrender.com

@@ -5,6 +5,7 @@
 export async function computeAndPersistMeritScoreInTx(client, applicationId) {
   const { rows: appRows } = await client.query(
     `SELECT app.id, app.cycle_id, app.student_id, app.special_category,
+            app.co_curricular_level, app.co_curricular_details,
             sp.cgpa, sp.distance_km, sp.income_band, sp.semester
      FROM applications app
      LEFT JOIN student_profiles sp ON sp.user_id = app.student_id
@@ -51,15 +52,28 @@ export async function computeAndPersistMeritScoreInTx(client, applicationId) {
   const semNorm = Number(((sem / 12) * 100).toFixed(2));
   const semWeighted = Number(((semNorm * weights.semester_seniority) / 100).toFixed(2));
 
+  const coCurricularNormMap = {
+    none: 0,
+    club_member: 40,
+    club_executive: 70,
+    university_team: 85,
+    national_award: 100
+  };
+  const coLevel = app.co_curricular_level || 'none';
+  const coNorm = coCurricularNormMap[coLevel] ?? 0;
+  const coWeight = Number(weights.co_curricular ?? weights.extracurricular ?? 10);
+  const coWeighted = Number(((coNorm * coWeight) / 100).toFixed(2));
+
   const totalScore = Number(
-    Math.min(100, cgpaWeighted + distWeighted + finWeighted + semWeighted).toFixed(2)
+    Math.min(100, cgpaWeighted + distWeighted + finWeighted + semWeighted + (weights.co_curricular || weights.extracurricular ? coWeighted : 0)).toFixed(2)
   );
 
   const breakdowns = [
     ['academic_cgpa', String(cgpa.toFixed(2)), cgpaNorm, weights.academic_cgpa, cgpaWeighted],
     ['home_distance', `${distanceKm} km`, distNorm, weights.home_distance, distWeighted],
     ['financial_need', app.income_band || 'standard', finNorm, weights.financial_need, finWeighted],
-    ['semester_seniority', String(sem), semNorm, weights.semester_seniority, semWeighted]
+    ['semester_seniority', String(sem), semNorm, weights.semester_seniority, semWeighted],
+    ['co_curricular', coLevel, coNorm, coWeight, coWeighted]
   ];
 
   for (const [criterion, rawVal, normPts, weight, weighted] of breakdowns) {

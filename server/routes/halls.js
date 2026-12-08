@@ -146,6 +146,26 @@ router.get(
   })
 );
 
+function sanitizeHallImage(image) {
+  if (image === undefined) return undefined;
+  const trimmed = String(image || '').trim();
+  if (!trimmed) return null;
+  const isHttp = /^https?:\/\/.+/i.test(trimmed);
+  const isLocalPath = trimmed.startsWith('/');
+  const isDataUri = /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed);
+  if (!isHttp && !isLocalPath && !isDataUri) {
+    const err = new Error('Hall picture must be a valid HTTP(S) URL, local path, or formatted JPG/PNG/WebP image.');
+    err.statusCode = 400;
+    throw err;
+  }
+  if (isDataUri && trimmed.length > 2_500_000) {
+    const err = new Error('Formatted hall image exceeds maximum allowed size (2.5 MB).');
+    err.statusCode = 400;
+    throw err;
+  }
+  return trimmed;
+}
+
 router.post(
   '/',
   requireAuth,
@@ -237,11 +257,16 @@ router.patch(
       fixedRentBdt
     } = req.body || {};
 
+    const safeImage = sanitizeHallImage(image);
     const { rows: existing } = await query('SELECT * FROM halls WHERE id = $1::uuid LIMIT 1', [id]);
     if (existing.length === 0) {
       return res.status(404).json({ error: 'Hall not found.' });
     }
     const prev = existing[0];
+    const nextRent =
+      fixedRentBdt !== undefined
+        ? Math.max(0, Number(fixedRentBdt) || 0)
+        : (prev.trimester_fee_bdt ?? prev.fixed_rent_bdt ?? 18000);
 
     await query(
       `UPDATE halls
@@ -259,8 +284,9 @@ router.patch(
            rooms_count = $12,
            amenities = $13::jsonb,
            fixed_rent_bdt = $14,
+           trimester_fee_bdt = $15,
            updated_at = NOW()
-       WHERE id = $15::uuid`,
+       WHERE id = $16::uuid`,
       [
         name !== undefined ? String(name).trim() : prev.name,
         code !== undefined ? (String(code).trim() || null) : prev.code,
@@ -269,13 +295,14 @@ router.patch(
         status !== undefined && ['active', 'inactive', 'maintenance'].includes(status) ? status : prev.status,
         campus !== undefined ? (String(campus).trim() || null) : prev.campus,
         description !== undefined ? (String(description).trim() || null) : prev.description,
-        image !== undefined ? (String(image).trim() || null) : prev.image_url,
+        safeImage !== undefined ? safeImage : prev.image_url,
         warden !== undefined ? (String(warden).trim() || null) : prev.warden_name,
         contact !== undefined ? (String(contact).trim() || null) : prev.contact_phone,
         floorsCount !== undefined ? Math.max(1, Number(floorsCount) || 1) : prev.floors_count,
         roomsCount !== undefined ? Math.max(1, Number(roomsCount) || 1) : prev.rooms_count,
         amenities !== undefined ? JSON.stringify(Array.isArray(amenities) ? amenities : []) : JSON.stringify(parseJson(prev.amenities) || []),
-        fixedRentBdt !== undefined ? Math.max(0, Number(fixedRentBdt) || 0) : (prev.fixed_rent_bdt ?? 4500),
+        nextRent,
+        nextRent,
         id
       ]
     );

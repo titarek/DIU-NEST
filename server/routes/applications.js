@@ -121,6 +121,8 @@ function mapApplicationRow(r, docs = [], history = [], breakdowns = []) {
     hallPreferences,
     specialCategory: r.special_category || 'none',
     specialCategoryNotes: r.special_category_notes || '',
+    coCurricularLevel: r.co_curricular_level || 'none',
+    coCurricularDetails: r.co_curricular_details || '',
     canEdit: r.status === 'draft' || canModifySubmitted,
     canWithdraw: canModifySubmitted,
     documents: docs.map((d) => ({
@@ -149,7 +151,11 @@ function mapApplicationRow(r, docs = [], history = [], breakdowns = []) {
             cgpaScore: Number(breakdowns.find((b) => b.criterion === 'academic_cgpa')?.weighted_score ?? 0),
             distanceScore: Number(breakdowns.find((b) => b.criterion === 'home_distance')?.weighted_score ?? 0),
             financialNeedScore: Number(breakdowns.find((b) => b.criterion === 'financial_need')?.weighted_score ?? 0),
-            extracurricularScore: Number(breakdowns.find((b) => b.criterion === 'semester_seniority')?.weighted_score ?? 0),
+            extracurricularScore: Number(
+              breakdowns.find((b) => b.criterion === 'co_curricular')?.weighted_score ??
+                breakdowns.find((b) => b.criterion === 'semester_seniority')?.weighted_score ??
+                0
+            ),
             quotaBonus: 0
           }
         : null,
@@ -309,8 +315,14 @@ router.put(
   requireAuth,
   asyncHandler(async (req, res) => {
     const { id } = req.params;
-    const { hallPreferences = [], roomType = 'quad', specialCategory = 'none', specialCategoryNotes = '' } =
-      req.body || {};
+    const {
+      hallPreferences = [],
+      roomType = 'quad',
+      specialCategory = 'none',
+      specialCategoryNotes = '',
+      coCurricularLevel = 'none',
+      coCurricularDetails = ''
+    } = req.body || {};
 
     const { rows: appRows } = await query(
       'SELECT * FROM applications WHERE id = $1::uuid AND student_id = $2::uuid LIMIT 1',
@@ -329,6 +341,11 @@ router.put(
       : 'quad';
     const primaryHallId = hallPreferences?.[0]?.hallId || null;
 
+    const validCoCurricular = ['none', 'club_member', 'club_executive', 'university_team', 'national_award'];
+    const safeCoCurricularLevel = validCoCurricular.includes(String(coCurricularLevel))
+      ? String(coCurricularLevel)
+      : 'none';
+
     await query(
       `UPDATE applications
        SET preferred_hall_id = $1::uuid,
@@ -336,14 +353,18 @@ router.put(
            room_type = $3::room_type_enum,
            special_category = $4,
            special_category_notes = $5,
+           co_curricular_level = $6,
+           co_curricular_details = $7,
            updated_at = NOW()
-       WHERE id = $6::uuid`,
+       WHERE id = $8::uuid`,
       [
         primaryHallId,
         JSON.stringify(hallPreferences),
         safeRoomType,
         specialCategory,
         specialCategoryNotes || null,
+        safeCoCurricularLevel,
+        coCurricularDetails?.trim() || null,
         id
       ]
     );
@@ -610,8 +631,14 @@ router.put(
   requireAuth,
   asyncHandler(async (req, res) => {
     const { id } = req.params;
-    const { hallPreferences = [], roomType = 'quad', specialCategory = 'none', specialCategoryNotes = '' } =
-      req.body || {};
+    const {
+      hallPreferences = [],
+      roomType = 'quad',
+      specialCategory = 'none',
+      specialCategoryNotes = '',
+      coCurricularLevel = 'none',
+      coCurricularDetails = ''
+    } = req.body || {};
 
     const { rows: appRows } = await query(
       `SELECT app.*, ac.close_at
@@ -633,6 +660,11 @@ router.put(
       return res.status(410).json({ error: 'Cycle submission deadline has passed.' });
     }
 
+    const validCoCurricular = ['none', 'club_member', 'club_executive', 'university_team', 'national_award'];
+    const safeCoCurricularLevel = validCoCurricular.includes(String(coCurricularLevel))
+      ? String(coCurricularLevel)
+      : 'none';
+
     const primaryHallId = hallPreferences?.[0]?.hallId || app.preferred_hall_id;
     await withTransaction(async (client) => {
       await client.query(
@@ -642,14 +674,18 @@ router.put(
              room_type = $3::room_type_enum,
              special_category = $4,
              special_category_notes = $5,
+             co_curricular_level = $6,
+             co_curricular_details = $7,
              updated_at = NOW()
-         WHERE id = $6::uuid`,
+         WHERE id = $8::uuid`,
         [
           primaryHallId,
           JSON.stringify(hallPreferences),
           roomType,
           specialCategory,
           specialCategoryNotes || null,
+          safeCoCurricularLevel,
+          coCurricularDetails?.trim() || null,
           id
         ]
       );

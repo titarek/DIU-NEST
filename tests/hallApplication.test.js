@@ -7,6 +7,7 @@ import {
   getRequiredDocumentsForCycle
 } from '../server/services/eligibilityService.js';
 import { generateAcknowledgementSlipPdf } from '../server/services/pdfService.js';
+import { computeAndPersistMeritScoreInTx } from '../server/services/meritScoringService.js';
 
 const COMPLETE_PROFILE = {
   name: 'Md. Rafiul Islam',
@@ -138,4 +139,55 @@ test('generateAcknowledgementSlipPdf produces a valid PDF buffer', async () => {
   assert.ok(Buffer.isBuffer(pdf));
   assert.ok(pdf.length > 500);
   assert.equal(pdf.subarray(0, 4).toString('ascii'), '%PDF');
+});
+
+test('computeAndPersistMeritScoreInTx persists optional co_curricular breakdown alongside core criteria', async () => {
+  const insertedBreakdowns = [];
+  const mockClient = {
+    async query(sql, params = []) {
+      const normalized = sql.replace(/\s+/g, ' ').trim();
+      if (normalized.startsWith('SELECT app.id, app.cycle_id')) {
+        return {
+          rows: [
+            {
+              id: 'app-1',
+              cycle_id: 'cycle-1',
+              student_id: 'stu-1',
+              special_category: 'none',
+              co_curricular_level: 'club_executive',
+              co_curricular_details: 'CPC Executive',
+              cgpa: 3.8,
+              distance_km: 125,
+              income_band: '15k_30k',
+              semester: 6
+            }
+          ]
+        };
+      }
+      if (normalized.startsWith('SELECT criterion, weight FROM scoring_rules')) {
+        return {
+          rows: [
+            { criterion: 'academic_cgpa', weight: 40 },
+            { criterion: 'home_distance', weight: 25 },
+            { criterion: 'financial_need', weight: 20 },
+            { criterion: 'semester_seniority', weight: 5 },
+            { criterion: 'co_curricular', weight: 10 }
+          ]
+        };
+      }
+      if (normalized.startsWith('INSERT INTO score_breakdowns')) {
+        insertedBreakdowns.push(params);
+        return { rows: [] };
+      }
+      return { rows: [] };
+    }
+  };
+
+  const result = await computeAndPersistMeritScoreInTx(mockClient, 'app-1');
+  assert.ok(result.totalScore > 0);
+  const coRow = insertedBreakdowns.find((p) => p[1] === 'co_curricular');
+  assert.ok(coRow, 'Expected co_curricular score breakdown row');
+  assert.equal(coRow[2], 'club_executive');
+  assert.equal(coRow[3], 70);
+  assert.equal(coRow[5], 7);
 });

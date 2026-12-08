@@ -46,6 +46,7 @@ export default function AdminAdvancedSettingsPage({
   const [selectedHallId, setSelectedHallId] = useState(halls[0]?.id || 'new');
   const [isCreating, setIsCreating] = useState(false);
   const [savingHall, setSavingHall] = useState(false);
+  const [imageMeta, setImageMeta] = useState('');
   const [amenityInput, setAmenityInput] = useState('');
 
   const buildDraftFromHall = (hall) => ({
@@ -111,22 +112,72 @@ export default function AdminAdvancedSettingsPage({
     setHallDraft(buildDraftFromHall(hall));
   };
 
-  const handleImageUpload = (file) => {
+  const formatHallCoverImage = (file) =>
+    new Promise((resolve, reject) => {
+      const objectUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const targetW = 960;
+          const targetH = 540;
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+
+          const srcRatio = img.width / img.height;
+          const targetRatio = targetW / targetH;
+          let sx = 0;
+          let sy = 0;
+          let sw = img.width;
+          let sh = img.height;
+
+          if (srcRatio > targetRatio) {
+            sw = img.height * targetRatio;
+            sx = (img.width - sw) / 2;
+          } else if (srcRatio < targetRatio) {
+            sh = img.width / targetRatio;
+            sy = (img.height - sh) / 2;
+          }
+
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+          let dataUrl = canvas.toDataURL('image/webp', 0.86);
+          if (!dataUrl.startsWith('data:image/webp')) {
+            dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+          }
+          const approxKb = Math.round((dataUrl.length * 3) / 4 / 1024);
+          URL.revokeObjectURL(objectUrl);
+          resolve({ dataUrl, width: targetW, height: targetH, approxKb });
+        } catch (err) {
+          URL.revokeObjectURL(objectUrl);
+          reject(err);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        reject(new Error('Could not decode image file.'));
+      };
+      img.src = objectUrl;
+    });
+
+  const handleImageUpload = async (file) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
       showToast('Please select a valid image file (JPG, PNG, WebP).', 'danger');
       return;
     }
-    if (file.size > 3 * 1024 * 1024) {
-      showToast('Image must be smaller than 3 MB.', 'danger');
+    if (file.size > 10 * 1024 * 1024) {
+      showToast('Source image must be smaller than 10 MB.', 'danger');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      setHallDraft((prev) => ({ ...prev, image: String(reader.result || '') }));
-      showToast('Hall picture loaded. Click Save Hall Changes to publish.', 'info');
-    };
-    reader.readAsDataURL(file);
+    try {
+      const formatted = await formatHallCoverImage(file);
+      setHallDraft((prev) => ({ ...prev, image: formatted.dataUrl }));
+      setImageMeta(`Formatted ${formatted.width}×${formatted.height} (16:9) · ${formatted.approxKb} KB — click Save Hall Changes`);
+      showToast(`Picture formatted (${formatted.width}×${formatted.height}, ${formatted.approxKb} KB). Click Save Hall Changes to store in database.`, 'info');
+    } catch (err) {
+      showToast(err.message || 'Failed to format image.', 'danger');
+    }
   };
 
   const addAmenity = (label) => {
@@ -162,14 +213,17 @@ export default function AdminAdvancedSettingsPage({
         showToast(`Created hall "${res.hall?.name || hallDraft.name}".`, 'success', 'Hall Created');
         setIsCreating(false);
         if (res.hall?.id) setSelectedHallId(res.hall.id);
+        if (res.hall) setHallDraft(buildDraftFromHall(res.hall));
       } else {
-        await apiRequest(`/halls/${selectedHallId}`, {
+        const res = await apiRequest(`/halls/${selectedHallId}`, {
           method: 'PATCH',
           body: JSON.stringify(hallDraft)
         });
-        showToast(`Saved changes to "${hallDraft.name}".`, 'success', 'Hall Profile Updated');
+        if (res.hall) setHallDraft(buildDraftFromHall(res.hall));
+        showToast(`Saved changes to "${res.hall?.name || hallDraft.name}".`, 'success', 'Hall Profile Updated');
       }
-      if (onHallsChanged) onHallsChanged();
+      setImageMeta('');
+      if (onHallsChanged) await onHallsChanged();
     } catch (err) {
       showToast(err.message || 'Could not save hall changes.', 'danger');
     } finally {
@@ -319,11 +373,19 @@ export default function AdminAdvancedSettingsPage({
                         type="button"
                         variant="ghost"
                         size="sm"
-                        onClick={() => setHallDraft({ ...hallDraft, image: DEFAULT_HALL_IMAGE })}
+                        onClick={() => {
+                          setHallDraft({ ...hallDraft, image: DEFAULT_HALL_IMAGE });
+                          setImageMeta('');
+                        }}
                       >
                         Reset Default
                       </Button>
                     </div>
+                    {imageMeta && (
+                      <div style={{ fontSize: '0.75rem', color: 'var(--diu-primary)', fontWeight: 600 }}>
+                        {imageMeta}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

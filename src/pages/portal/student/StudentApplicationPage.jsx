@@ -55,7 +55,9 @@ export default function StudentApplicationPage({
     secondaryHallId: '',
     roomType: 'quad',
     specialCategory: 'none',
-    specialCategoryNotes: ''
+    specialCategoryNotes: '',
+    coCurricularLevel: 'none',
+    coCurricularDetails: ''
   });
 
   useEffect(() => {
@@ -66,7 +68,9 @@ export default function StudentApplicationPage({
         secondaryHallId: activeApp.hallPreferences?.[1]?.hallId || '',
         roomType: activeApp.roomType || 'quad',
         specialCategory: activeApp.specialCategory || 'none',
-        specialCategoryNotes: activeApp.specialCategoryNotes || ''
+        specialCategoryNotes: activeApp.specialCategoryNotes || '',
+        coCurricularLevel: activeApp.coCurricularLevel || 'none',
+        coCurricularDetails: activeApp.coCurricularDetails || ''
       });
     }
   }, [activeApp?.id, activeApp?.status]);
@@ -110,7 +114,9 @@ export default function StudentApplicationPage({
           hallPreferences: buildPreferencesPayload(),
           roomType: form.roomType,
           specialCategory: form.specialCategory,
-          specialCategoryNotes: form.specialCategoryNotes
+          specialCategoryNotes: form.specialCategoryNotes,
+          coCurricularLevel: form.coCurricularLevel,
+          coCurricularDetails: form.coCurricularDetails
         })
       });
       setWorkingApp(res.application);
@@ -180,7 +186,9 @@ export default function StudentApplicationPage({
           hallPreferences: buildPreferencesPayload(),
           roomType: form.roomType,
           specialCategory: form.specialCategory,
-          specialCategoryNotes: form.specialCategoryNotes
+          specialCategoryNotes: form.specialCategoryNotes,
+          coCurricularLevel: form.coCurricularLevel,
+          coCurricularDetails: form.coCurricularDetails
         })
       });
 
@@ -568,6 +576,43 @@ export default function StudentApplicationPage({
               </div>
             )}
 
+            <div style={{ padding: '1rem', borderRadius: 'var(--radius-md)', background: 'var(--diu-surface-hover)', border: '1px solid var(--diu-border)', display: 'grid', gap: '0.85rem' }}>
+              <div>
+                <div style={{ fontWeight: 700, color: 'var(--diu-navy)', fontSize: '0.9rem' }}>
+                  Merit Marking Criteria &amp; Co-Curricular Activities
+                </div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--diu-text-secondary)', marginTop: '0.2rem' }}>
+                  Your application is scored using CGPA ({workingApp.cgpa ?? 'from profile'}), Home Distance ({workingApp.distanceKm != null ? `${workingApp.distanceKm} km` : 'from profile'}), Financial Need, Special Category, and optional Co-Curricular Leadership.
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
+                <div className="form-group">
+                  <label className="form-label">Co-Curricular &amp; Leadership (Optional)</label>
+                  <select
+                    className="form-select"
+                    value={form.coCurricularLevel}
+                    onChange={(e) => setForm({ ...form, coCurricularLevel: e.target.value })}
+                  >
+                    <option value="none">None / Not Applicable</option>
+                    <option value="club_member">Active DIU Club / Volunteer Member</option>
+                    <option value="club_executive">Club Executive / Committee Lead</option>
+                    <option value="university_team">University Sports / Cultural / Tech Team</option>
+                    <option value="national_award">National / International Competition Award</option>
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Co-Curricular Details / Achievements (Optional)</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={form.coCurricularDetails}
+                    onChange={(e) => setForm({ ...form, coCurricularDetails: e.target.value })}
+                    placeholder="e.g. CPC Executive, ICPC Regionalist, DIU Football Team..."
+                  />
+                </div>
+              </div>
+            </div>
+
             {/* Cycle-Defined Mandatory Documents */}
             {requiredDocs.length > 0 && (
               <div style={{ borderTop: '1px solid var(--diu-border)', paddingTop: '1rem' }}>
@@ -634,6 +679,12 @@ export default function StudentApplicationPage({
             <div><strong>Preferred Hall:</strong> {workingApp.hallPreferences?.map((p) => p.hallName).join(' → ') || '-'}</div>
             <div><strong>Room Type:</strong> {workingApp.roomType}</div>
             <div><strong>Special Category:</strong> {workingApp.specialCategory || 'none'}</div>
+            <div>
+              <strong>Co-Curricular (Optional):</strong>{' '}
+              {workingApp.coCurricularLevel && workingApp.coCurricularLevel !== 'none'
+                ? `${workingApp.coCurricularLevel.replace(/_/g, ' ')}${workingApp.coCurricularDetails ? ` — ${workingApp.coCurricularDetails}` : ''}`
+                : 'None specified'}
+            </div>
             <div>
               <strong>Profile Status:</strong>{' '}
               <span style={{ color: 'var(--diu-success)', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
